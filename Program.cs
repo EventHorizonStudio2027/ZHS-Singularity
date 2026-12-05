@@ -40,7 +40,6 @@ internal static class Program
             var game = new GameWindowSettings
             {
                 UpdateFrequency = 60,
-                RenderFrequency = 60,
             };
             var native = new NativeWindowSettings
             {
@@ -135,7 +134,7 @@ internal sealed class SingularityWindow : GameWindow
     protected override void OnKeyDown(KeyboardKeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (!windowed || e.Key == Keys.Escape) Close();
+        if (!windowed || e.Key == OpenTK.Windowing.GraphicsLibraryFramework.Keys.Escape) Close();
     }
 
     protected override void OnMouseDown(MouseButtonEventArgs e)
