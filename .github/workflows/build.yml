@@ -1,0 +1,33 @@
+name: Build Windows screensaver
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore
+      - name: Compile single-file executable
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=false -o out
+      - name: Package native .scr
+        shell: pwsh
+        run: |
+          Rename-Item out/ZHS-Singularity.exe ZHS-Singularity.scr
+          New-Item -ItemType Directory -Force -Path screensaver | Out-Null
+          Copy-Item out/ZHS-Singularity.scr screensaver/ZHS-Singularity.scr
+          $file = Get-Item screensaver/ZHS-Singularity.scr
+          Write-Host "Built $($file.Length) byte Windows screensaver"
+          if ($file.Length -lt 1000000) { throw 'Screensaver appears too small to be self-contained' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZHS-Singularity-Windows
+          path: screensaver/ZHS-Singularity.scr
+          if-no-files-found: error
