@@ -16,7 +16,7 @@ jobs:
       - name: Restore
         run: dotnet restore
       - name: Compile single-file executable
-        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=false -o out
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=false -p:IncludeNativeLibrariesForSelfExtract=true -o out
       - name: Package native .scr
         shell: pwsh
         run: |
